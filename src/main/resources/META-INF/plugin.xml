@@ -28,6 +28,15 @@
             implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpDocDeclarationInlayActionHandler"
             handlerId="php.phpdoc.declaration.show.usages"/>
 
+        <codeInsight.declarativeInlayProvider language="PHP"
+                                              implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpTypeInlayHintsProvider"
+                                              isEnabledByDefault="true"
+                                              group="TYPES_GROUP"
+                                              providerId="php.types"
+                                              bundle="messages.MyBundle"
+                                              nameKey="inlay.php.types.name"
+                                              descriptionKey="inlay.php.types.description"/>
+
         <typedHandler implementation="com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsTypedHandler"/>
     </extensions>
 </idea-plugin>
