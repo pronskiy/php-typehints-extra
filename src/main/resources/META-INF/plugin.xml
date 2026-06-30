@@ -35,7 +35,16 @@
                                               providerId="php.types"
                                               bundle="messages.MyBundle"
                                               nameKey="inlay.php.types.name"
-                                              descriptionKey="inlay.php.types.description"/>
+                                              descriptionKey="inlay.php.types.description">
+            <option optionId="php.types.variables" enabledByDefault="true" bundle="messages.MyBundle"
+                    nameKey="inlay.php.types.variables.name" descriptionKey="inlay.php.types.variables.description"/>
+            <option optionId="php.types.foreach" enabledByDefault="true" bundle="messages.MyBundle"
+                    nameKey="inlay.php.types.foreach.name" descriptionKey="inlay.php.types.foreach.description"/>
+            <option optionId="php.types.returns" enabledByDefault="true" bundle="messages.MyBundle"
+                    nameKey="inlay.php.types.returns.name" descriptionKey="inlay.php.types.returns.description"/>
+            <option optionId="php.types.chains" enabledByDefault="true" bundle="messages.MyBundle"
+                    nameKey="inlay.php.types.chains.name" descriptionKey="inlay.php.types.chains.description"/>
+        </codeInsight.declarativeInlayProvider>
 
         <typedHandler implementation="com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsTypedHandler"/>
     </extensions>

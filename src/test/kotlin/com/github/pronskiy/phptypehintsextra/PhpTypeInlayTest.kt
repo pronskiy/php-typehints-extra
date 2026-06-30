@@ -6,8 +6,15 @@ import com.intellij.testFramework.utils.inlays.declarative.DeclarativeInlayHints
 class PhpTypeInlayTest : DeclarativeInlayHintsProviderTestCase() {
     private val d = "$"
 
-    private fun check(text: String) {
-        doTestProvider("a.php", text, PhpTypeInlayHintsProvider(), testMode = ProviderTestMode.SIMPLE)
+    private val allOn = mapOf(
+        "php.types.variables" to true,
+        "php.types.foreach" to true,
+        "php.types.returns" to true,
+        "php.types.chains" to true,
+    )
+
+    private fun check(text: String, options: Map<String, Boolean> = allOn) {
+        doTestProvider("a.php", text, PhpTypeInlayHintsProvider(), enabledOptions = options, testMode = ProviderTestMode.SIMPLE)
     }
 
     fun testVariableClassType() = check(
@@ -86,5 +93,36 @@ class PhpTypeInlayTest : DeclarativeInlayHintsProviderTestCase() {
         }
         ${d}r/*<# : int #>*/ = (new B())->a()->c();
         """.trimIndent(),
+    )
+
+    fun testConstructorReturnNotAnnotated() = check(
+        """
+        <?php
+        class Foo {
+            public function __construct() {
+            }
+
+            public function make()/*<# : Foo #>*/ {
+                return new Foo();
+            }
+        }
+        """.trimIndent(),
+    )
+
+    fun testOptionTogglesPosition() = check(
+        """
+        <?php
+        class Foo {}
+        ${d}a = new Foo();
+        function makeFoo()/*<# : Foo #>*/ {
+            return new Foo();
+        }
+        """.trimIndent(),
+        options = mapOf(
+            "php.types.variables" to false,
+            "php.types.foreach" to false,
+            "php.types.returns" to true,
+            "php.types.chains" to false,
+        ),
     )
 }

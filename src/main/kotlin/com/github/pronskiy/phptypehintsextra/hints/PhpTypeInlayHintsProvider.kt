@@ -22,10 +22,16 @@ import com.jetbrains.php.lang.lexer.PhpTokenTypes
 import com.jetbrains.php.lang.psi.elements.AssignmentExpression
 import com.jetbrains.php.lang.psi.elements.ForeachStatement
 import com.jetbrains.php.lang.psi.elements.Function
+import com.jetbrains.php.lang.psi.elements.Method
 import com.jetbrains.php.lang.psi.elements.MethodReference
 import com.jetbrains.php.lang.psi.elements.PhpTypedElement
 import com.jetbrains.php.lang.psi.elements.Variable
 import com.jetbrains.php.lang.psi.resolve.types.PhpType
+
+const val OPTION_VARIABLES: String = "php.types.variables"
+const val OPTION_FOREACH: String = "php.types.foreach"
+const val OPTION_RETURNS: String = "php.types.returns"
+const val OPTION_CHAINS: String = "php.types.chains"
 
 class PhpTypeInlayHintsProvider : InlayHintsProvider {
   companion object {
@@ -37,10 +43,10 @@ class PhpTypeInlayHintsProvider : InlayHintsProvider {
   private class Collector : SharedBypassCollector {
     override fun collectFromElement(element: PsiElement, sink: InlayTreeSink) {
       when (element) {
-        is AssignmentExpression -> handleAssignment(element, sink)
-        is ForeachStatement -> handleForeach(element, sink)
-        is Function -> handleReturn(element, sink)
-        is MethodReference -> handleChainLink(element, sink)
+        is AssignmentExpression -> sink.whenOptionEnabled(OPTION_VARIABLES) { handleAssignment(element, sink) }
+        is ForeachStatement -> sink.whenOptionEnabled(OPTION_FOREACH) { handleForeach(element, sink) }
+        is Function -> sink.whenOptionEnabled(OPTION_RETURNS) { handleReturn(element, sink) }
+        is MethodReference -> sink.whenOptionEnabled(OPTION_CHAINS) { handleChainLink(element, sink) }
       }
     }
   }
@@ -82,6 +88,7 @@ private fun emitFor(target: PsiElement, project: Project, sink: InlayTreeSink) {
 // Position 3: `function foo()` with no declared return type → `): T`.
 private fun handleReturn(function: Function, sink: InlayTreeSink) {
   if (function.isClosure) return
+  if (function is Method && function.name.equals("__construct", ignoreCase = true)) return
   if (function.typeDeclaration != null) return
   val rparen = function.node.findChildByType(PhpTokenTypes.chRPAREN) ?: return
   val segs = typeSegments(function.type, function.project) ?: return
