@@ -47,27 +47,37 @@ class PhpStanGenericsDeclarativeInlayHintsProvider : InlayHintsProvider {
 }
 
 private fun collectForFunction(function: Function, sink: InlayTreeSink) {
-  val nameNode = function.nameNode ?: return
   val doc = function.docComment ?: return
-  val templates = collectTemplateTags(doc).ifEmpty { return }
+  val templates = collectTemplateTags(doc)
 
-  // <T of Foo> after the function name — always shown (additive, no fold coupling).
-  emitTemplateMarker(nameNode.textRange.endOffset, templates, sink)
-
-  // Substitution inlays for @param / @return are paired with the native-type folds and
-  // only make visual sense when folding is on — otherwise the native type would stay
-  // visible next to the inlay.
-  if (!PhpStanGenericsSettings.getInstance().collapseAsNative) return
-
-  for (parameter in function.parameters) {
-    val paramTag = doc.getParamTagByName(parameter.name) ?: continue
-    if (!hasTypeChild(paramTag)) continue
-    emitParameterHint(parameter, paramTag, sink)
+  // <T of Foo> after the function name — always shown when @template is present.
+  if (templates.isNotEmpty()) {
+    function.nameNode?.let { emitTemplateMarker(it.textRange.endOffset, templates, sink) }
   }
 
-  val returnTag = doc.returnTag
-  if (returnTag != null && hasTypeChild(returnTag)) {
-    emitReturnHint(function, returnTag, sink)
+  if (PhpStanGenericsSettings.getInstance().collapseAsNative && templates.isNotEmpty()) {
+    // Collapse mode for template generics: native param/return types are folded away and
+    // replaced by the full @param/@return doc types reconstructed from the docblock.
+    for (parameter in function.parameters) {
+      val paramTag = doc.getParamTagByName(parameter.name) ?: continue
+      if (!hasTypeChild(paramTag)) continue
+      emitParameterHint(parameter, paramTag, sink)
+    }
+    val returnTag = doc.returnTag
+    if (returnTag != null && hasTypeChild(returnTag)) {
+      emitReturnHint(function, returnTag, sink)
+    }
+  }
+  else {
+    // Additive mode: nothing is folded, so only append the generic arguments when the
+    // @param/@return doc type is the same base type as the native one carrying arguments —
+    // e.g. native `Collection` + `@param Collection<Foo>` renders `Collection<Foo>`.
+    for (parameter in function.parameters) {
+      val paramTag = doc.getParamTagByName(parameter.name) ?: continue
+      emitAdditiveTypeArgs(parameter.typeDeclaration, paramTag, sink)
+    }
+    val returnTag = doc.returnTag
+    if (returnTag != null) emitAdditiveTypeArgs(function.typeDeclaration, returnTag, sink)
   }
 }
 
@@ -114,6 +124,33 @@ private fun emitInheritGenerics(clazz: PhpClass, doc: PhpDocComment, sink: Inlay
 
   for (ref in clazz.implementsList.referenceElements) emitInheritRef(ref, typeByName, sink)
   for (ref in clazz.extendsList.referenceElements) emitInheritRef(ref, typeByName, sink)
+}
+
+// Appends `<Args>` right after a native parameter/return type when the matching @param/@return
+// doc type is the same base type carrying type arguments (native `Collection` + `Collection<Foo>`).
+private fun emitAdditiveTypeArgs(nativeType: PsiElement?, tag: PhpDocTag, sink: InlayTreeSink) {
+  nativeType ?: return
+  val docType = PsiTreeUtil.getChildrenOfType(tag, PhpDocType::class.java)?.firstOrNull() ?: return
+  val args = collectTypeArguments(docType)
+  if (args.isEmpty()) return
+  if (!sameBaseName(nativeType, docType)) return
+  sink.addPresentation(
+    position = InlineInlayPosition(nativeType.textRange.endOffset, false),
+    hintFormat = HintFormat.default.withColorKind(HintColorKind.TextWithoutBackground)
+  ) {
+    text("<")
+    args.forEachIndexed { i, arg ->
+      if (i > 0) text(", ")
+      renderDocType(arg, this)
+    }
+    text(">")
+  }
+}
+
+private fun sameBaseName(nativeType: PsiElement, docType: PhpDocType): Boolean {
+  val docName = (docType.name ?: return false).substringAfterLast('\\')
+  val nativeName = nativeType.text.removePrefix("?").substringAfterLast('\\').trim()
+  return nativeName.equals(docName, ignoreCase = true)
 }
 
 private fun emitInheritRef(ref: PhpReference, typeByName: Map<String, PhpDocType>, sink: InlayTreeSink) {

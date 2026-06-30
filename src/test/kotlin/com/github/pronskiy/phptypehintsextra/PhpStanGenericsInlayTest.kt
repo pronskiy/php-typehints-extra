@@ -94,6 +94,60 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
         )
     }
 
+    /** @param with a generic type over a non-generic native type appends the args (no @template). */
+    fun testParamGenericArgsOverNativeType() = withMode(enabled = false) {
+        doTestProvider(
+            "p.php",
+            """
+            <?php
+            class Foo {}
+            interface Collection {}
+            /**
+             * @param Collection<Foo> ${d}c
+             */
+            function foo6(Collection/*<# <Foo> #>*/ ${d}c): void {}
+            """.trimIndent(),
+            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            testMode = ProviderTestMode.SIMPLE,
+        )
+    }
+
+    /** Same for @return over a non-generic native return type. */
+    fun testReturnGenericArgsOverNativeType() = withMode(enabled = false) {
+        doTestProvider(
+            "r.php",
+            """
+            <?php
+            class Foo {}
+            interface Collection {}
+            /**
+             * @return Collection<Foo>
+             */
+            function foo7(): Collection/*<# <Foo> #>*/ {}
+            """.trimIndent(),
+            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            testMode = ProviderTestMode.SIMPLE,
+        )
+    }
+
+    /** The additive @param args show regardless of the collapse toggle (nothing is folded). */
+    fun testParamGenericArgsAlsoWhenModeOn() = withMode(enabled = true) {
+        doTestProvider(
+            "po.php",
+            """
+            <?php
+            class Foo {}
+            interface Collection {}
+            /**
+             * @param Collection<Foo> ${d}c
+             */
+            function foo8(Collection/*<# <Foo> #>*/ ${d}c): void {}
+            """.trimIndent(),
+            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            testMode = ProviderTestMode.SIMPLE,
+        )
+    }
+
     /** A plain generic class (no inheritance) still gets the <T> marker after its name. */
     fun testClassTemplateOnly() = withMode(enabled = false) {
         doTestProvider(
