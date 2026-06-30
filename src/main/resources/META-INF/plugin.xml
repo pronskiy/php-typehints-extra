@@ -10,6 +10,24 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="com.github.pronskiy.phptypehintsextra.services.MyApplicationService"/>
+        <applicationService serviceImplementation="com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings"/>
+        <codeFoldingOptionsProvider instance="com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsFoldingOptionsProvider"/>
+
+        <lang.foldingBuilder language="PHP"
+                             implementationClass="com.github.pronskiy.phptypehintsextra.folding.PhpStanGenericsFoldingBuilder"/>
+
+        <codeInsight.declarativeInlayProvider language="PHP"
+                                              implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsDeclarativeInlayHintsProvider"
+                                              isEnabledByDefault="true"
+                                              group="TYPES_GROUP"
+                                              providerId="php.phpstan.generics"
+                                              bundle="messages.MyBundle"
+                                              nameKey="inlay.phpstan.generics.name"
+                                              descriptionKey="inlay.phpstan.generics.description"/>
+        <codeInsight.inlayActionHandler
+            implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpDocDeclarationInlayActionHandler"
+            handlerId="php.phpdoc.declaration.show.usages"/>
+
+        <typedHandler implementation="com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsTypedHandler"/>
     </extensions>
 </idea-plugin>
