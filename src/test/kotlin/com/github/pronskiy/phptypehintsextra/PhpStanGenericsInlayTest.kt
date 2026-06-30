@@ -53,4 +53,62 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
             testMode = ProviderTestMode.SIMPLE,
         )
     }
+
+    /** Class with @template + @implements: marker after the name and generic args on the interface. */
+    fun testClassTemplateAndImplements() = withMode(enabled = false) {
+        doTestProvider(
+            "c.php",
+            """
+            <?php
+            interface Collection {}
+            /**
+             * @template T
+             * @implements Collection<T>
+             */
+            class Bar2/*<# <T> #>*/ implements Collection/*<# <T> #>*/
+            {
+            }
+            """.trimIndent(),
+            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            testMode = ProviderTestMode.SIMPLE,
+        )
+    }
+
+    /** Class with @extends: generic args rendered on the parent reference. */
+    fun testClassExtends() = withMode(enabled = false) {
+        doTestProvider(
+            "d.php",
+            """
+            <?php
+            class Base {}
+            /**
+             * @template T
+             * @extends Base<T>
+             */
+            class Foo/*<# <T> #>*/ extends Base/*<# <T> #>*/
+            {
+            }
+            """.trimIndent(),
+            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            testMode = ProviderTestMode.SIMPLE,
+        )
+    }
+
+    /** A plain generic class (no inheritance) still gets the <T> marker after its name. */
+    fun testClassTemplateOnly() = withMode(enabled = false) {
+        doTestProvider(
+            "e.php",
+            """
+            <?php
+            /**
+             * @template T
+             */
+            class Box/*<# <T> #>*/
+            {
+            }
+            """.trimIndent(),
+            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            testMode = ProviderTestMode.SIMPLE,
+        )
+    }
 }

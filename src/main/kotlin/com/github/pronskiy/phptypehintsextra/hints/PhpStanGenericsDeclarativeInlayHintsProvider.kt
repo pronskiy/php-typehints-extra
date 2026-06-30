@@ -26,6 +26,8 @@ import com.jetbrains.php.lang.documentation.phpdoc.psi.tags.PhpDocTag
 import com.jetbrains.php.lang.lexer.PhpTokenTypes
 import com.jetbrains.php.lang.psi.elements.Function
 import com.jetbrains.php.lang.psi.elements.Parameter
+import com.jetbrains.php.lang.psi.elements.PhpClass
+import com.jetbrains.php.lang.psi.elements.PhpReference
 
 class PhpStanGenericsDeclarativeInlayHintsProvider : InlayHintsProvider {
   companion object {
@@ -36,40 +38,98 @@ class PhpStanGenericsDeclarativeInlayHintsProvider : InlayHintsProvider {
 
   private class Collector : SharedBypassCollector {
     override fun collectFromElement(element: PsiElement, sink: InlayTreeSink) {
-      if (element !is Function || element.isClosure) return
-      val nameNode = element.nameNode ?: return
-      val doc = element.docComment ?: return
-      val templates = collectTemplateTags(doc).ifEmpty { return }
-
-      // <T of Foo> after the function name — always shown (additive, no fold coupling).
-      sink.addPresentation(
-        position = InlineInlayPosition(nameNode.textRange.endOffset, false),
-        hintFormat = HintFormat.default.withColorKind(HintColorKind.TextWithoutBackground)
-      ) {
-        text("<")
-        templates.forEachIndexed { i, tag ->
-          if (i > 0) text(", ")
-          renderTemplate(tag, this)
-        }
-        text(">")
-      }
-
-      // Substitution inlays for @param / @return are paired with the native-type folds and
-      // only make visual sense when folding is on — otherwise the native type would stay
-      // visible next to the inlay.
-      if (!PhpStanGenericsSettings.getInstance().collapseAsNative) return
-
-      for (parameter in element.parameters) {
-        val paramTag = doc.getParamTagByName(parameter.name) ?: continue
-        if (!hasTypeChild(paramTag)) continue
-        emitParameterHint(parameter, paramTag, sink)
-      }
-
-      val returnTag = doc.returnTag
-      if (returnTag != null && hasTypeChild(returnTag)) {
-        emitReturnHint(element, returnTag, sink)
+      when {
+        element is Function && !element.isClosure -> collectForFunction(element, sink)
+        element is PhpClass -> collectForClass(element, sink)
       }
     }
+  }
+}
+
+private fun collectForFunction(function: Function, sink: InlayTreeSink) {
+  val nameNode = function.nameNode ?: return
+  val doc = function.docComment ?: return
+  val templates = collectTemplateTags(doc).ifEmpty { return }
+
+  // <T of Foo> after the function name — always shown (additive, no fold coupling).
+  emitTemplateMarker(nameNode.textRange.endOffset, templates, sink)
+
+  // Substitution inlays for @param / @return are paired with the native-type folds and
+  // only make visual sense when folding is on — otherwise the native type would stay
+  // visible next to the inlay.
+  if (!PhpStanGenericsSettings.getInstance().collapseAsNative) return
+
+  for (parameter in function.parameters) {
+    val paramTag = doc.getParamTagByName(parameter.name) ?: continue
+    if (!hasTypeChild(paramTag)) continue
+    emitParameterHint(parameter, paramTag, sink)
+  }
+
+  val returnTag = doc.returnTag
+  if (returnTag != null && hasTypeChild(returnTag)) {
+    emitReturnHint(function, returnTag, sink)
+  }
+}
+
+private fun collectForClass(clazz: PhpClass, sink: InlayTreeSink) {
+  val nameNode = clazz.nameNode ?: return
+  val doc = clazz.docComment ?: return
+
+  // <T> after the class name — from @template, always shown (mirrors the function marker).
+  val templates = collectTemplateTags(doc)
+  if (templates.isNotEmpty()) {
+    emitTemplateMarker(nameNode.textRange.endOffset, templates, sink)
+  }
+
+  // <Args> after each implements/extends reference whose name matches an @implements /
+  // @extends tag — e.g. `implements Collection` + `@implements Collection<T>` → Collection<T>.
+  // Additive (PHP has no native generic syntax to fold here), so always shown.
+  emitInheritGenerics(clazz, doc, sink)
+}
+
+private fun emitTemplateMarker(offset: Int, templates: List<PhpDocTemplateTag>, sink: InlayTreeSink) {
+  sink.addPresentation(
+    position = InlineInlayPosition(offset, false),
+    hintFormat = HintFormat.default.withColorKind(HintColorKind.TextWithoutBackground)
+  ) {
+    text("<")
+    templates.forEachIndexed { i, tag ->
+      if (i > 0) text(", ")
+      renderTemplate(tag, this)
+    }
+    text(">")
+  }
+}
+
+private fun emitInheritGenerics(clazz: PhpClass, doc: PhpDocComment, sink: InlayTreeSink) {
+  val typeByName = HashMap<String, PhpDocType>()
+  for (tagName in arrayOf("@implements", "@extends")) {
+    for (tag in doc.getTagElementsByName(tagName)) {
+      val type = PsiTreeUtil.getChildOfType(tag, PhpDocType::class.java) ?: continue
+      val name = type.name ?: continue
+      typeByName[name] = type
+    }
+  }
+  if (typeByName.isEmpty()) return
+
+  for (ref in clazz.implementsList.referenceElements) emitInheritRef(ref, typeByName, sink)
+  for (ref in clazz.extendsList.referenceElements) emitInheritRef(ref, typeByName, sink)
+}
+
+private fun emitInheritRef(ref: PhpReference, typeByName: Map<String, PhpDocType>, sink: InlayTreeSink) {
+  val type = typeByName[ref.name] ?: return
+  val args = collectTypeArguments(type)
+  if (args.isEmpty()) return
+  sink.addPresentation(
+    position = InlineInlayPosition(ref.textRange.endOffset, false),
+    hintFormat = HintFormat.default.withColorKind(HintColorKind.TextWithoutBackground)
+  ) {
+    text("<")
+    args.forEachIndexed { i, arg ->
+      if (i > 0) text(", ")
+      renderDocType(arg, this)
+    }
+    text(">")
   }
 }
 
