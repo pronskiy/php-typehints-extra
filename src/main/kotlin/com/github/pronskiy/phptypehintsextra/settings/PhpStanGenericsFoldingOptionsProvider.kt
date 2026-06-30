@@ -5,7 +5,7 @@ import com.intellij.application.options.editor.CodeFoldingOptionsProvider
 import com.intellij.openapi.options.BeanConfigurable
 
 class PhpStanGenericsFoldingOptionsProvider :
-    BeanConfigurable<PhpStanGenericsSettings>(PhpStanGenericsSettings.getInstance()), CodeFoldingOptionsProvider {
+    BeanConfigurable<PhpStanGenericsSettings>(PhpStanGenericsSettings.getInstance(), "PHP"), CodeFoldingOptionsProvider {
     init {
         val settings = PhpStanGenericsSettings.getInstance()
         checkBox(
