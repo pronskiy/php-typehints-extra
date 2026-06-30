@@ -5,9 +5,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Project Overview
 
 PhpStorm plugin (`php-typehints-extra`) built with Kotlin and Gradle. Adds extra
-type-hinting capabilities to PHP code. Targets PhpStorm 2026.1+ (build 261+). This is
-currently a minimal scaffold — the project was stripped down from a previous plugin and
-is the starting point for new functionality.
+type-hinting capabilities to PHP code. Targets PhpStorm 2026.1+ (build 261+).
+
+Two features ship today:
+
+- **PHPDoc generics native-like view** — folds `@template` PHPDoc tags and renders them as
+  inlay hints reconstructing a generic-style signature (e.g. `function foo<T of Foo>(T $p): T`),
+  with a typed handler that converts `<T of Foo>` typed after a function name into a
+  `@template` docblock. Gated behind a "collapse as native" settings toggle. See
+  `docs/superpowers/specs/2026-06-30-phpstan-generics-native-view-design.md`.
+- **PHP type inlay hints** (`php.types`) — TypeScript-style inferred-type inlay hints for
+  variable assignments, foreach values/keys, inferred function/method return types, and
+  multi-line method chain links. Each position has its own settings toggle. See
+  `docs/superpowers/specs/2026-06-30-php-type-inlay-hints-design.md`.
 
 ## Build Commands
 
@@ -33,7 +43,13 @@ All source lives under `src/main/kotlin/com/github/pronskiy/phptypehintsextra/`:
 | File | Purpose |
 |------|---------|
 | `MyBundle.kt` | i18n resource bundle accessor (`MyBundle.message("key")`) |
-| `services/MyApplicationService.kt` | Sample application-level `@Service` (no-op starting point) |
+| `folding/PhpDocGenericsFoldingBuilder.kt` | Folds `@template` docblocks and native param/return types when "collapse as native" is on |
+| `hints/PhpDocGenericsDeclarativeInlayHintsProvider.kt` | Renders the `<T of Foo>` generic-signature inlays, including class-level generics and additive `@param`/`@return` type-argument hints |
+| `hints/PhpDocDeclarationInlayActionHandler.kt` | Click handler for template-name inlay segments (Show Usages) |
+| `hints/PhpDocGenericsTypedHandler.kt` | Converts `<T of Foo>` typed after a function name into a fresh `@template` docblock |
+| `hints/PhpTypeInlayHintsProvider.kt` | Inferred-type inlay hints (`php.types`) for assignments, foreach, return types, and method chains |
+| `settings/PhpDocGenericsSettings.kt` | Persists the "collapse as native" toggle |
+| `settings/PhpDocGenericsFoldingOptionsProvider.kt` | Contributes the folding checkbox to Editor → General → Code Folding |
 
 ### Resource bundle
 
@@ -41,7 +57,15 @@ All source lives under `src/main/kotlin/com/github/pronskiy/phptypehintsextra/`:
 
 ### Tests
 
-`src/test/kotlin/com/github/pronskiy/phptypehintsextra/MyPluginTest.kt` — extends `BasePlatformTestCase`, uses `myFixture` for PSI testing. Test data in `src/test/testData/`.
+`src/test/kotlin/com/github/pronskiy/phptypehintsextra/` — all extend `BasePlatformTestCase`, use `myFixture` for PSI testing. Test data in `src/test/testData/`.
+
+| File | Covers |
+|------|--------|
+| `PhpDocGenericsFoldingTest.kt` | Docblock/native-type folding fixtures under `src/test/testData/folding/phpDocGenerics/` |
+| `PhpDocGenericsInlayTest.kt` | Generic-signature and additive type-argument inlays |
+| `PhpDocGenericsSettingsTest.kt` | Settings persistence |
+| `PhpDocGenericsTypedHandlerTest.kt` | `<T of Foo>` → docblock conversion |
+| `PhpTypeInlayTest.kt` | All four `php.types` inlay positions and their per-position toggles |
 
 ## Build Configuration
 
