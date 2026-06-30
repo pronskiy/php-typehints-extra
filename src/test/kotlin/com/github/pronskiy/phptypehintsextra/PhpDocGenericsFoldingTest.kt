@@ -71,6 +71,7 @@ class PhpDocGenericsFoldingTest : BasePlatformTestCase() {
     fun testBoundToClass() = doFoldingTest("2.php")
     fun testClassStringOfObject() = doFoldingTest("3.php")
     fun testArrayKey() = doFoldingTest("4.php")
+    fun testIndentedMethodNoDoubleIndent() = doFoldingTest("5.php")
 
     fun testNoFoldsWhenDisabled() {
         val (source, _) = parseFixture(File("$testDataPath/folding/phpDocGenerics/2.php").readText())
