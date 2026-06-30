@@ -4,12 +4,12 @@ import com.github.pronskiy.phptypehintsextra.MyBundle
 import com.intellij.application.options.editor.CodeFoldingOptionsProvider
 import com.intellij.openapi.options.BeanConfigurable
 
-class PhpStanGenericsFoldingOptionsProvider :
-    BeanConfigurable<PhpStanGenericsSettings>(PhpStanGenericsSettings.getInstance(), "PHP"), CodeFoldingOptionsProvider {
+class PhpDocGenericsFoldingOptionsProvider :
+    BeanConfigurable<PhpDocGenericsSettings>(PhpDocGenericsSettings.getInstance(), "PHP"), CodeFoldingOptionsProvider {
     init {
-        val settings = PhpStanGenericsSettings.getInstance()
+        val settings = PhpDocGenericsSettings.getInstance()
         checkBox(
-            MyBundle.message("folding.checkbox.collapse.phpstan.generics.as.native"),
+            MyBundle.message("folding.checkbox.collapse.phpdoc.generics.as.native"),
             { settings.collapseAsNative },
             { value -> settings.collapseAsNative = value },
         )

@@ -1,11 +1,11 @@
 package com.github.pronskiy.phptypehintsextra
 
-import com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings
+import com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 
-class PhpStanGenericsTypedHandlerTest : BasePlatformTestCase() {
+class PhpDocGenericsTypedHandlerTest : BasePlatformTestCase() {
     private fun withMode(block: () -> Unit) {
-        val settings = PhpStanGenericsSettings.getInstance()
+        val settings = PhpDocGenericsSettings.getInstance()
         val old = settings.collapseAsNative
         settings.collapseAsNative = true
         try {

@@ -6,8 +6,8 @@ import com.intellij.openapi.components.State
 import com.intellij.openapi.components.Storage
 import com.intellij.openapi.components.service
 
-@State(name = "PhpStanGenericsSettings", storages = [Storage("php-typehints-extra.xml")])
-class PhpStanGenericsSettings : SimplePersistentStateComponent<PhpStanGenericsSettings.MyState>(MyState()) {
+@State(name = "PhpDocGenericsSettings", storages = [Storage("php-typehints-extra.xml")])
+class PhpDocGenericsSettings : SimplePersistentStateComponent<PhpDocGenericsSettings.MyState>(MyState()) {
     class MyState : BaseState() {
         var collapseAsNative: Boolean by property(false)
     }
@@ -19,6 +19,6 @@ class PhpStanGenericsSettings : SimplePersistentStateComponent<PhpStanGenericsSe
         }
 
     companion object {
-        fun getInstance(): PhpStanGenericsSettings = service()
+        fun getInstance(): PhpDocGenericsSettings = service()
     }
 }

@@ -1,7 +1,7 @@
 package com.github.pronskiy.phptypehintsextra.hints
 
 import com.github.pronskiy.phptypehintsextra.MyBundle
-import com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings
+import com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings
 import com.intellij.codeInsight.editorActions.TypedHandlerDelegate
 import com.intellij.openapi.command.WriteCommandAction
 import com.intellij.openapi.editor.Document
@@ -14,16 +14,16 @@ import com.jetbrains.php.lang.psi.PhpFile
 import com.jetbrains.php.lang.psi.elements.Function
 
 /**
- * When PHPStan-generics mode is enabled, typing `<T>` / `<T of Foo>` / `<T, U>` right
+ * When PHPDoc-generics mode is enabled, typing `<T>` / `<T of Foo>` / `<T, U>` right
  * between a function's name and its opening `(` rewrites that illegal-in-PHP syntax
  * into a matching `@template` line inside (or freshly created on top of) the function's
  * docblock. The `<...>` never survives in the source — the parser never sees it.
  */
-class PhpStanGenericsTypedHandler : TypedHandlerDelegate() {
+class PhpDocGenericsTypedHandler : TypedHandlerDelegate() {
   override fun charTyped(c: Char, project: Project, editor: Editor, file: PsiFile): Result {
     if (file !is PhpFile) return Result.CONTINUE
     if (c != '>') return Result.CONTINUE
-    if (!PhpStanGenericsSettings.getInstance().collapseAsNative) return Result.CONTINUE
+    if (!PhpDocGenericsSettings.getInstance().collapseAsNative) return Result.CONTINUE
 
     val closeOffset = editor.caretModel.offset                    // just after the `>`
     val text = editor.document.immutableCharSequence
@@ -104,7 +104,7 @@ class PhpStanGenericsTypedHandler : TypedHandlerDelegate() {
     templates: List<TemplateSpec>,
   ) {
     val funcStart = function.textRange.startOffset
-    WriteCommandAction.runWriteCommandAction(project, MyBundle.message("command.phpstan.generic.to.template"), null, Runnable {
+    WriteCommandAction.runWriteCommandAction(project, MyBundle.message("command.phpdoc.generic.to.template"), null, Runnable {
       val document = editor.document
       // Docblock goes in before funcStart; <...> is after funcStart. Delete <...> first so
       // funcStart stays valid when we insert the docblock before it.

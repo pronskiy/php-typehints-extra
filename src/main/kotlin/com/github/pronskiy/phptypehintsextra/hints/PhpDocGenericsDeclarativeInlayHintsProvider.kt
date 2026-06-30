@@ -1,6 +1,6 @@
 package com.github.pronskiy.phptypehintsextra.hints
 
-import com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings
+import com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings
 import com.intellij.codeInsight.hints.declarative.HintColorKind
 import com.intellij.codeInsight.hints.declarative.HintFormat
 import com.intellij.codeInsight.hints.declarative.InlayActionData
@@ -29,9 +29,9 @@ import com.jetbrains.php.lang.psi.elements.Parameter
 import com.jetbrains.php.lang.psi.elements.PhpClass
 import com.jetbrains.php.lang.psi.elements.PhpReference
 
-class PhpStanGenericsDeclarativeInlayHintsProvider : InlayHintsProvider {
+class PhpDocGenericsDeclarativeInlayHintsProvider : InlayHintsProvider {
   companion object {
-    const val PROVIDER_ID: String = "php.phpstan.generics"
+    const val PROVIDER_ID: String = "php.phpdoc.generics"
   }
 
   override fun createCollector(file: PsiFile, editor: Editor): InlayHintsCollector = Collector()
@@ -55,7 +55,7 @@ private fun collectForFunction(function: Function, sink: InlayTreeSink) {
     function.nameNode?.let { emitTemplateMarker(it.textRange.endOffset, templates, sink) }
   }
 
-  if (PhpStanGenericsSettings.getInstance().collapseAsNative && templates.isNotEmpty()) {
+  if (PhpDocGenericsSettings.getInstance().collapseAsNative && templates.isNotEmpty()) {
     // Collapse mode for template generics: native param/return types are folded away and
     // replaced by the full @param/@return doc types reconstructed from the docblock.
     for (parameter in function.parameters) {

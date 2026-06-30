@@ -1,14 +1,14 @@
 package com.github.pronskiy.phptypehintsextra
 
-import com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsDeclarativeInlayHintsProvider
-import com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings
+import com.github.pronskiy.phptypehintsextra.hints.PhpDocGenericsDeclarativeInlayHintsProvider
+import com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings
 import com.intellij.testFramework.utils.inlays.declarative.DeclarativeInlayHintsProviderTestCase
 
-class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
+class PhpDocGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
     private val d = "$"
 
     private fun withMode(enabled: Boolean, block: () -> Unit) {
-        val settings = PhpStanGenericsSettings.getInstance()
+        val settings = PhpDocGenericsSettings.getInstance()
         val old = settings.collapseAsNative
         settings.collapseAsNative = enabled
         try {
@@ -30,7 +30,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
              */
             function foo/*<# <T of Foo> #>*/(${d}p) {}
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -49,7 +49,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
              */
             function foo/*<# <T of Foo> #>*/(Foo/*<# T #>*/ ${d}p): Foo/*<# T #>*/ {}
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -69,7 +69,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
             {
             }
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -89,7 +89,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
             {
             }
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -107,7 +107,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
              */
             function foo6(Collection/*<# <Foo> #>*/ ${d}c): void {}
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -125,7 +125,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
              */
             function foo7(): Collection/*<# <Foo> #>*/ {}
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -143,7 +143,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
              */
             function foo8(Collection/*<# <Foo> #>*/ ${d}c): void {}
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }
@@ -161,7 +161,7 @@ class PhpStanGenericsInlayTest : DeclarativeInlayHintsProviderTestCase() {
             {
             }
             """.trimIndent(),
-            PhpStanGenericsDeclarativeInlayHintsProvider(),
+            PhpDocGenericsDeclarativeInlayHintsProvider(),
             testMode = ProviderTestMode.SIMPLE,
         )
     }

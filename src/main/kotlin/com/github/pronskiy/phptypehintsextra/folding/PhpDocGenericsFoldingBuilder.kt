@@ -1,6 +1,6 @@
 package com.github.pronskiy.phptypehintsextra.folding
 
-import com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings
+import com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings
 import com.intellij.lang.ASTNode
 import com.intellij.lang.folding.FoldingBuilderEx
 import com.intellij.lang.folding.FoldingDescriptor
@@ -15,9 +15,9 @@ import com.jetbrains.php.lang.documentation.phpdoc.psi.tags.PhpDocTag
 import com.jetbrains.php.lang.psi.elements.Function
 import com.jetbrains.php.lang.psi.elements.PhpClass
 
-class PhpStanGenericsFoldingBuilder : FoldingBuilderEx(), DumbAware {
+class PhpDocGenericsFoldingBuilder : FoldingBuilderEx(), DumbAware {
     override fun buildFoldRegions(root: PsiElement, document: Document, quick: Boolean): Array<FoldingDescriptor> {
-        if (!PhpStanGenericsSettings.getInstance().collapseAsNative) return FoldingDescriptor.EMPTY_ARRAY
+        if (!PhpDocGenericsSettings.getInstance().collapseAsNative) return FoldingDescriptor.EMPTY_ARRAY
         val result = ArrayList<FoldingDescriptor>()
         for (doc in PsiTreeUtil.findChildrenOfType(root, PhpDocComment::class.java)) {
             addGenericFolds(doc, result)

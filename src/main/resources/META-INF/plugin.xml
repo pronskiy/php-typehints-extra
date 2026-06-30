@@ -10,20 +10,20 @@
     <resource-bundle>messages.MyBundle</resource-bundle>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings"/>
-        <codeFoldingOptionsProvider instance="com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsFoldingOptionsProvider"/>
+        <applicationService serviceImplementation="com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings"/>
+        <codeFoldingOptionsProvider instance="com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsFoldingOptionsProvider"/>
 
         <lang.foldingBuilder language="PHP"
-                             implementationClass="com.github.pronskiy.phptypehintsextra.folding.PhpStanGenericsFoldingBuilder"/>
+                             implementationClass="com.github.pronskiy.phptypehintsextra.folding.PhpDocGenericsFoldingBuilder"/>
 
         <codeInsight.declarativeInlayProvider language="PHP"
-                                              implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsDeclarativeInlayHintsProvider"
+                                              implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpDocGenericsDeclarativeInlayHintsProvider"
                                               isEnabledByDefault="true"
                                               group="TYPES_GROUP"
-                                              providerId="php.phpstan.generics"
+                                              providerId="php.phpdoc.generics"
                                               bundle="messages.MyBundle"
-                                              nameKey="inlay.phpstan.generics.name"
-                                              descriptionKey="inlay.phpstan.generics.description"/>
+                                              nameKey="inlay.phpdoc.generics.name"
+                                              descriptionKey="inlay.phpdoc.generics.description"/>
         <codeInsight.inlayActionHandler
             implementationClass="com.github.pronskiy.phptypehintsextra.hints.PhpDocDeclarationInlayActionHandler"
             handlerId="php.phpdoc.declaration.show.usages"/>
@@ -46,6 +46,6 @@
                     nameKey="inlay.php.types.chains.name" descriptionKey="inlay.php.types.chains.description"/>
         </codeInsight.declarativeInlayProvider>
 
-        <typedHandler implementation="com.github.pronskiy.phptypehintsextra.hints.PhpStanGenericsTypedHandler"/>
+        <typedHandler implementation="com.github.pronskiy.phptypehintsextra.hints.PhpDocGenericsTypedHandler"/>
     </extensions>
 </idea-plugin>

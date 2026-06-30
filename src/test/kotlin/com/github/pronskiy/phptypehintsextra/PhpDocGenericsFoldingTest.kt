@@ -1,10 +1,10 @@
 package com.github.pronskiy.phptypehintsextra
 
-import com.github.pronskiy.phptypehintsextra.settings.PhpStanGenericsSettings
+import com.github.pronskiy.phptypehintsextra.settings.PhpDocGenericsSettings
 import com.intellij.testFramework.fixtures.BasePlatformTestCase
 import java.io.File
 
-class PhpStanGenericsFoldingTest : BasePlatformTestCase() {
+class PhpDocGenericsFoldingTest : BasePlatformTestCase() {
     override fun getTestDataPath() = "src/test/testData"
 
     private data class Fold(val start: Int, val end: Int, val placeholder: String, val collapsed: Boolean)
@@ -47,8 +47,8 @@ class PhpStanGenericsFoldingTest : BasePlatformTestCase() {
     }
 
     private fun doFoldingTest(file: String) {
-        val (source, expected) = parseFixture(File("$testDataPath/folding/phpStanGenerics/$file").readText())
-        val settings = PhpStanGenericsSettings.getInstance()
+        val (source, expected) = parseFixture(File("$testDataPath/folding/phpDocGenerics/$file").readText())
+        val settings = PhpDocGenericsSettings.getInstance()
         val old = settings.collapseAsNative
         settings.collapseAsNative = true
         try {
@@ -73,8 +73,8 @@ class PhpStanGenericsFoldingTest : BasePlatformTestCase() {
     fun testArrayKey() = doFoldingTest("4.php")
 
     fun testNoFoldsWhenDisabled() {
-        val (source, _) = parseFixture(File("$testDataPath/folding/phpStanGenerics/2.php").readText())
-        val settings = PhpStanGenericsSettings.getInstance()
+        val (source, _) = parseFixture(File("$testDataPath/folding/phpDocGenerics/2.php").readText())
+        val settings = PhpDocGenericsSettings.getInstance()
         val old = settings.collapseAsNative
         settings.collapseAsNative = false
         try {
