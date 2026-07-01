@@ -2,7 +2,7 @@
 
 # PHP Typehints Extra Changelog
 
-## [Unreleased]
+## [0.1.0] - 2026-07-01
 ### Added
 - PHPDoc generics native-like view: folds `@template` docblocks and renders them as
   inline generic signatures (e.g. `function foo<T of Foo>(T $p): T`), with a typed
@@ -11,7 +11,3 @@
 - PHP type inlay hints (`php.types`): inferred-type hints for variable assignments,
   foreach values/keys, function/method return types, and multi-line method chains,
   each independently toggleable.
-
-## [0.0.1]
-### Added
-- Initial project scaffold
