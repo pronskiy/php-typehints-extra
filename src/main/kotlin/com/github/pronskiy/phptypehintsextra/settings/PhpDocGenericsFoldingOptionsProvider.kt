@@ -5,7 +5,7 @@ import com.intellij.application.options.editor.CodeFoldingOptionsProvider
 import com.intellij.openapi.options.BeanConfigurable
 
 class PhpDocGenericsFoldingOptionsProvider :
-    BeanConfigurable<PhpDocGenericsSettings>(PhpDocGenericsSettings.getInstance(), "PHP"), CodeFoldingOptionsProvider {
+    BeanConfigurable<PhpDocGenericsSettings>(PhpDocGenericsSettings.getInstance(), "PHPDoc"), CodeFoldingOptionsProvider {
     init {
         val settings = PhpDocGenericsSettings.getInstance()
         checkBox(
